@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sisi Travel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="site-shell">
+      <header class="site-header">
+        <a class="brand" href="#home" aria-label="Sisi Travel home">
+          <span class="brand-mark">✈</span>
+          <span>
+            <strong>Sisi Travel</strong>
+            <small>Smart fares across Africa and beyond</small>
+          </span>
+        </a>
+
+        <nav class="main-nav" aria-label="Primary">
+          <a href="#results">Flights</a>
+          <a href="#account">My Bookings</a>
+          <a href="#help">Help</a>
+          <button class="ghost-button" type="button">Login</button>
+        </nav>
+      </header>
+
+      <main id="app"></main>
+
+      <footer class="site-footer">
+        <div>
+          <strong>Sisi Travel</strong>
+          <p>Flexible booking flows for fast, mobile-first flight search.</p>
+        </div>
+        <div>
+          <a href="#help">Contact</a>
+          <a href="#help">Policies</a>
+          <a href="#help">Baggage Rules</a>
+        </div>
+      </footer>
+    </div>
+
+    <template id="home-template">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Flights, simplified</p>
+          <h1>Search and book flights with the speed of a metasearch tool.</h1>
+          <p class="hero-text">
+            Built for mobile-first travel planning with quick filters, clear pricing, and a complete
+            booking flow from search to confirmation.
+          </p>
+          <div class="hero-metrics">
+            <article>
+              <strong>320+</strong>
+              <span>routes loaded</span>
+            </article>
+            <article>
+              <strong>4 min</strong>
+              <span>avg. booking flow</span>
+            </article>
+            <article>
+              <strong>M-Pesa</strong>
+              <span>payment ready</span>
+            </article>
+          </div>
+        </div>
+
+        <form id="search-form" class="search-card" novalidate>
+          <div class="search-grid">
+            <label>
+              <span>From</span>
+              <input name="from" placeholder="Nairobi or NBO" required />
+            </label>
+            <label>
+              <span>To</span>
+              <input name="to" placeholder="Dubai or DXB" required />
+            </label>
+            <label>
+              <span>Departure</span>
+              <input name="departureDate" type="date" required />
+            </label>
+            <label>
+              <span>Return</span>
+              <input name="returnDate" type="date" required />
+            </label>
+            <label>
+              <span>Passengers</span>
+              <select name="passengers">
+                <option value="1 adult">1 adult</option>
+                <option value="2 adults">2 adults</option>
+                <option value="2 adults, 1 child">2 adults, 1 child</option>
+                <option value="2 adults, 2 children">2 adults, 2 children</option>
+              </select>
+            </label>
+            <label>
+              <span>Cabin class</span>
+              <select name="cabinClass">
+                <option value="Economy">Economy</option>
+                <option value="Premium Economy">Premium Economy</option>
+                <option value="Business">Business</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="search-actions">
+            <p class="inline-hint">Flexible dates and fast filters applied on the next step.</p>
+            <button class="primary-button" type="submit">Search Flights</button>
+          </div>
+          <p id="search-error" class="form-error" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="feature-strip">
+        <article>
+          <h2>Fast Results</h2>
+          <p>Flight cards surface airline, timing, stops, duration, and fare instantly.</p>
+        </article>
+        <article>
+          <h2>Clear Booking Flow</h2>
+          <p>Move from itinerary to payment without losing context on mobile screens.</p>
+        </article>
+        <article>
+          <h2>Built-In Trust</h2>
+          <p>Validation, fare rules, baggage notes, and confirmation details are explicit.</p>
+        </article>
+      </section>
+    </template>
+
+    <template id="results-template">
+      <section class="page-heading compact">
+        <div>
+          <nav class="breadcrumbs" aria-label="Breadcrumbs">
+            <a href="#home">Home</a>
+            <span>/</span>
+            <span>Results</span>
+          </nav>
+          <h1>Available flights</h1>
+          <p id="results-summary"></p>
+        </div>
+        <button class="ghost-button" data-route="home" type="button">Edit Search</button>
+      </section>
+
+      <section class="results-layout">
+        <aside class="filter-panel">
+          <div class="panel-block">
+            <div class="panel-title">
+              <h2>Filters</h2>
+              <button class="text-button" id="reset-filters" type="button">Reset</button>
+            </div>
+            <label>
+              <span>Max price</span>
+              <input id="price-range" type="range" min="180" max="980" step="10" />
+              <strong id="price-output"></strong>
+            </label>
+          </div>
+
+          <div class="panel-block">
+            <h3>Stops</h3>
+            <label class="check-row"><input type="checkbox" name="stops" value="Non-stop" checked /> Non-stop</label>
+            <label class="check-row"><input type="checkbox" name="stops" value="1 stop" checked /> 1 stop</label>
+          </div>
+
+          <div class="panel-block">
+            <h3>Airlines</h3>
+            <div id="airline-filters"></div>
+          </div>
+
+          <div class="panel-block">
+            <h3>Departure time</h3>
+            <label class="check-row"><input type="checkbox" name="time" value="Morning" checked /> Morning</label>
+            <label class="check-row"><input type="checkbox" name="time" value="Afternoon" checked /> Afternoon</label>
+            <label class="check-row"><input type="checkbox" name="time" value="Evening" checked /> Evening</label>
+          </div>
+        </aside>
+
+        <div class="results-main">
+          <div class="sort-bar">
+            <div class="sort-tabs" role="tablist" aria-label="Sort flights">
+              <button class="sort-chip active" data-sort="Cheapest" type="button">Cheapest</button>
+              <button class="sort-chip" data-sort="Fastest" type="button">Fastest</button>
+              <button class="sort-chip" data-sort="Best value" type="button">Best value</button>
+            </div>
+            <p id="loading-state" class="loading-copy">Searching live fares...</p>
+          </div>
+
+          <div id="results-list" class="results-list"></div>
+          <div id="empty-state" class="empty-state" hidden>
+            <h2>No flights found</h2>
+            <p>Try widening the price range, adding 1-stop itineraries, or changing travel dates.</p>
+          </div>
+        </div>
+      </section>
+    </template>
+
+    <template id="details-template">
+      <section class="page-heading">
+        <div>
+          <nav class="breadcrumbs" aria-label="Breadcrumbs">
+            <a href="#home">Home</a>
+            <span>/</span>
+            <a href="#results">Results</a>
+            <span>/</span>
+            <span>Flight Details</span>
+          </nav>
+          <h1>Flight details</h1>
+          <p>Review itinerary, fare conditions, and baggage before continuing.</p>
+        </div>
+      </section>
+
+      <section id="details-content" class="two-column"></section>
+    </template>
+
+    <template id="passenger-template">
+      <section class="page-heading">
+        <div>
+          <nav class="breadcrumbs" aria-label="Breadcrumbs">
+            <a href="#home">Home</a>
+            <span>/</span>
+            <a href="#results">Results</a>
+            <span>/</span>
+            <span>Passenger Details</span>
+          </nav>
+          <h1>Passenger details</h1>
+          <p>Enter names exactly as they appear on the traveller’s passport or ID.</p>
+        </div>
+      </section>
+
+      <section class="form-layout">
+        <form id="passenger-form" class="stack-card" novalidate>
+          <div class="form-grid">
+            <label>
+              <span>First name</span>
+              <input name="firstName" required />
+            </label>
+            <label>
+              <span>Last name</span>
+              <input name="lastName" required />
+            </label>
+            <label>
+              <span>Email</span>
+              <input name="email" type="email" required />
+            </label>
+            <label>
+              <span>Phone</span>
+              <input name="phone" type="tel" placeholder="+254 700 000000" required />
+            </label>
+            <label>
+              <span>Passport / ID number</span>
+              <input name="documentId" required />
+            </label>
+            <label>
+              <span>Nationality</span>
+              <input name="nationality" required />
+            </label>
+          </div>
+          <p id="passenger-error" class="form-error" aria-live="polite"></p>
+          <button class="primary-button" type="submit">Continue to Payment</button>
+        </form>
+
+        <aside id="passenger-summary" class="summary-card"></aside>
+      </section>
+    </template>
+
+    <template id="payment-template">
+      <section class="page-heading">
+        <div>
+          <nav class="breadcrumbs" aria-label="Breadcrumbs">
+            <a href="#home">Home</a>
+            <span>/</span>
+            <a href="#results">Results</a>
+            <span>/</span>
+            <span>Payment</span>
+          </nav>
+          <h1>Payment</h1>
+          <p>Use card or mobile money and confirm the final price before ticketing.</p>
+        </div>
+      </section>
+
+      <section class="form-layout">
+        <form id="payment-form" class="stack-card" novalidate>
+          <div class="segmented-control" role="tablist" aria-label="Payment methods">
+            <button class="segment active" data-method="card" type="button">Card</button>
+            <button class="segment" data-method="mpesa" type="button">M-Pesa</button>
+          </div>
+
+          <div id="payment-fields" class="form-grid"></div>
+          <p id="payment-error" class="form-error" aria-live="polite"></p>
+          <button class="primary-button" type="submit">Confirm Payment</button>
+        </form>
+
+        <aside id="payment-summary" class="summary-card"></aside>
+      </section>
+    </template>
+
+    <template id="confirmation-template">
+      <section class="confirmation-card">
+        <p class="eyebrow success">Booking confirmed</p>
+        <h1>Your ticket is ready.</h1>
+        <p id="confirmation-message"></p>
+
+        <div id="confirmation-grid" class="confirmation-grid"></div>
+
+        <div class="confirmation-actions">
+          <button class="primary-button" id="download-ticket" type="button">Download Ticket PDF</button>
+          <button class="ghost-button" data-route="account" type="button">View My Bookings</button>
+        </div>
+      </section>
+    </template>
+
+    <template id="account-template">
+      <section class="page-heading compact">
+        <div>
+          <nav class="breadcrumbs" aria-label="Breadcrumbs">
+            <a href="#home">Home</a>
+            <span>/</span>
+            <span>Account</span>
+          </nav>
+          <h1>My account</h1>
+          <p>Bookings, traveller details, and saved preferences in one place.</p>
+        </div>
+      </section>
+
+      <section class="account-grid">
+        <article class="stack-card">
+          <h2>My bookings</h2>
+          <div id="booking-list"></div>
+        </article>
+        <article class="stack-card">
+          <h2>Profile settings</h2>
+          <p>Primary traveller: <strong id="profile-name">Guest traveller</strong></p>
+          <p>Email notifications, passport presets, and payment shortcuts can live here in a full product.</p>
+        </article>
+      </section>
+    </template>
+
+    <template id="help-template">
+      <section class="stack-card help-card">
+        <h1>Support</h1>
+        <p>Need help with bookings, changes, refunds, or baggage policies? This placeholder page anchors the shared navigation and footer flow.</p>
+      </section>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
